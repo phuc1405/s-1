@@ -94,16 +94,16 @@ button.answer.wrong:hover{
 button.answer.wrong .letter{color:#b42318 !important}
 
 </style></head><body><main class="wrap">
-<div class="top"><div><h1>Ôn tập kiểm tra cuối kỳ</h1><div class="sub">Trắc nghiệm tổng hợp · 65 câu · Luyện tập liên tục</div></div><div class="stats"><span class="pill" id="cumulativePoints">Điểm tích lũy: 0</span><span class="pill" id="counter">Câu đã làm: 0</span></div></div>
+<div class="top"><div><h1>Ôn tập kiểm tra cuối kỳ</h1><div class="sub">Trắc nghiệm tổng hợp · Ngân hàng câu hỏi linh hoạt · Luyện tập liên tục</div></div><div class="stats"><span class="pill" id="cumulativePoints">Điểm tích lũy: 0</span><span class="pill" id="counter">Câu đã làm: 0</span></div></div>
 <section class="card gate" id="gate">
 <h2>Nhập biệt danh để bắt đầu</h2>
 <p class="sub">Điểm tích lũy sẽ được lưu theo biệt danh của bạn.</p>
 <div class="name-row"><input id="nickname" maxlength="24" autocomplete="nickname" placeholder="Nhập biệt danh của bạn"><button class="primary" id="startBtn" type="button">Vào làm bài</button></div>
 <div class="note">Ngân hàng gồm 65 câu. Hệ thống luyện liên tục, không giới hạn thời gian hay số lượt.</div>
 <div class="csv-loader">
-  <label for="csvFile"><strong>Thử nạp file CSV 50 câu đầu (không bắt buộc):</strong></label>
+  <label for="csvFile"><strong>Nạp ngân hàng câu hỏi từ file CSV:</strong></label>
   <div class="name-row"><input id="csvFile" type="file" accept=".csv"><button class="secondary" id="loadCsvBtn" type="button">Nạp CSV</button></div>
-  <p class="note" id="csvStatus" role="status" aria-live="polite">Mặc định đã có sẵn 65 câu. Nạp CSV sẽ thay 50 câu đầu bằng dữ liệu trong file và giữ lại 15 câu tiếp theo.</p>
+  <p class="note" id="csvStatus" role="status" aria-live="polite">Mặc định đã có sẵn 65 câu. Nạp CSV sẽ thay toàn bộ ngân hàng bằng đúng số câu trong file (ví dụ 50 hoặc 65 câu).</p>
 </div>
 </section>
 <section class="card leaderboard points-panel" id="pointsPanel">
@@ -150,7 +150,7 @@ const QUESTION_BANK_KEY='_history_quiz_questions_v2';
 function loadSavedBank(){
  try{
   const saved=JSON.parse(localStorage.getItem(QUESTION_BANK_KEY)||'null');
-  if(Array.isArray(saved)&&saved.length===65)questions=saved;
+  if(Array.isArray(saved)&&saved.length>0)questions=saved;
  }catch(e){}
 }
 function saveBank(){
@@ -253,7 +253,7 @@ async function loadCSV(){
  if(!file){$('csvStatus').textContent='Bạn hãy chọn file CSV trước.';return}
  try{
   const rows=parseCSV(await file.text());
-  if(rows.length<51)throw new Error('File CSV cần có tiêu đề và đủ 50 dòng câu hỏi.');
+  if(rows.length<2)throw new Error('File CSV cần có tiêu đề và ít nhất 1 dòng câu hỏi.');
   const headers=rows[0].map(normalizeHeader);
   const find=names=>headers.findIndex(h=>names.includes(h));
   const qi=find(['cau hoi','noi dung cau hoi','question']);
@@ -261,7 +261,7 @@ async function loadCSV(){
   const ri=find(['dap an dung','dap an','answer','correct answer']);
   if([qi,ai,bi,ci,di,ri].some(i=>i<0))throw new Error('Tiêu đề cột phải là: Câu hỏi, A, B, C, D, Đáp án đúng.');
   const imported=[];
-  for(let i=1;i<=50;i++){
+  for(let i=1;i<rows.length;i++){
    const r=rows[i]||[];
    const q=String(r[qi]??'').trim();
    const opts={A:String(r[ai]??'').trim(),B:String(r[bi]??'').trim(),C:String(r[ci]??'').trim(),D:String(r[di]??'').trim()};
@@ -269,9 +269,9 @@ async function loadCSV(){
    if(!q||Object.values(opts).some(v=>!v)||!['A','B','C','D'].includes(a))throw new Error(`Dòng ${i+1} thiếu nội dung hoặc đáp án không hợp lệ.`);
    imported.push({n:i,q,opts,a});
   }
-  questions=[...imported,...questions.slice(50,65).map((q,i)=>({...q,n:i+51}))];
+  questions=imported;
   if(!saveBank())throw new Error('Không lưu được dữ liệu trong trình duyệt.');
-  $('csvStatus').textContent='Đã nạp thành công 50 câu từ CSV và giữ lại 15 câu còn lại. Ngân hàng hiện có 65 câu.';
+  $('csvStatus').textContent=`Đã nạp thành công ${imported.length} câu. Toàn bộ ngân hàng hiện chỉ có ${imported.length} câu từ file CSV này.`;
   $('csvStatus').style.color='var(--green)';
   startRound();
  }catch(e){
@@ -292,7 +292,6 @@ $('startBtn').addEventListener('click',()=>{
 
 });
 $('nickname').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click()});
-  <!-- kich hoat cap nhat GitHub Pages -->
 updatePointsDisplay();
 
 </script>
