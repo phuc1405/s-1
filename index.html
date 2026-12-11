@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#edf3ef">
+<title>Ôn tập kiểm tra cuối kỳ</title>
+<style>
+:root{--bg:#edf3ef;--card:#fff;--ink:#20332b;--muted:#5e7066;--blue:#35677a;--green:#28734f;--red:#b9433d;--line:#dce6df}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{width:min(860px,100%);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:10px 0 18px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.2;margin:0}
+.sub{color:var(--muted);line-height:1.55;margin:7px 0 0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:8px 12px;border-radius:99px;background:#e1eee6;color:#285b43;font-size:13px;font-weight:750}
+.card{background:var(--card);border:1px solid #e0e9e2;border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 26px rgba(36,66,50,.08);margin-bottom:16px}
+h2{font-size:20px;margin:0 0 8px}
+.instructions{margin:12px 0 16px;padding:13px 15px;border-radius:12px;background:#f5f9f5;color:#40594b;line-height:1.55;font-size:14px}
+.file-row,.name-row,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=file],input[type=text]{font:inherit;min-width:0;border:1.5px solid #d5e1d8;border-radius:11px;padding:12px;background:#fff;color:var(--ink)}
+input[type=file]{flex:1;width:100%}
+input[type=text]{flex:1;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid #9bbeb0;outline-offset:2px}
+button{font:inherit;font-weight:750;border:0;border-radius:11px;padding:12px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}
+.primary:hover:not(:disabled){background:#2b5869}
+.secondary{background:#e8eee9;color:#344b3e}
+.secondary:hover:not(:disabled){background:#dce7df}
+.status{min-height:24px;margin:11px 0 15px;font-size:14px;line-height:1.5;color:var(--muted)}
+.status.ok{color:var(--green);font-weight:700}
+.status.error{color:var(--red);font-weight:700}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.points-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.points-total{font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:-1px;color:var(--blue);font-variant-numeric:tabular-nums}
+.points-help{font-size:13px;color:var(--muted);line-height:1.45}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:700}
+.progress{height:8px;background:#e1eae3;border-radius:99px;overflow:hidden;margin:15px 0 23px}
+.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.question{font-size:clamp(18px,3vw,22px);line-height:1.55;font-weight:780;margin:18px 0 22px;white-space:pre-wrap}
+.answers{display:grid;gap:11px}
+.answer{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:#fbfdfb;color:#263a30;border-radius:13px;padding:14px;line-height:1.5;font-weight:500;transition:background .15s,border-color .15s}
+.answer:hover:not(:disabled){border-color:#83a99a;background:#f0f6f1}
+.answer .letter{font-weight:850;color:#536d60;min-width:25px}
+.answer.correct,.answer.correct:disabled{background:#d9f2df!important;border:2px solid #27864b!important;color:#14532d!important;opacity:1}
+.answer.correct .letter{color:#18733c!important}
+.answer.wrong,.answer.wrong:disabled{background:#fde5e2!important;border:2px solid #c7473d!important;color:#8f251f!important;opacity:1}
+.answer.wrong .letter{color:#b42318!important}
+.answer:disabled{cursor:default}
+.feedback{min-height:28px;margin-top:15px;font-weight:750;line-height:1.5}
+.actions{justify-content:space-between;margin-top:18px}
+@media(max-width:540px){body{padding:11px}.card{border-radius:14px}.file-row button,.name-row button{width:100%}.actions button{flex:1}.stats{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ôn tập kiểm tra cuối kỳ</h1>
+      <p class="sub">Trắc nghiệm ngẫu nhiên · Chọn CSV để nạp đúng bộ câu hỏi · Không giới hạn thời gian</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <span class="pill" id="cumulativePoints">Điểm tích lũy: 0</span>
+      <span class="pill" id="counter">Câu đã làm: 0</span>
+    </div>
+  </header>
+
+  <section class="card" id="setup">
+    <h2>1. Chọn bộ câu hỏi CSV</h2>
+    <p class="sub">Mỗi lần nạp CSV sẽ thay hoàn toàn bộ câu hỏi đang có. Trang không dùng ngân hàng mặc định hoặc dữ liệu câu hỏi đã lưu từ lần trước.</p>
+    <div class="instructions">
+      <strong>Bài 6 – Cách mạng tháng Tám năm 1945</strong><br>
+      Bộ 1 gồm 50 câu đầu tiên trong tài liệu. Bộ 2 gồm 42 câu còn lại. Chọn một file CSV, sau đó bấm <strong>Nạp CSV</strong> hoặc bấm thẳng <strong>Vào làm bài</strong> để tự nạp.
+    </div>
+    <div class="file-row">
+      <input id="csvFile" type="file" accept=".csv,text/csv" aria-label="Chọn file CSV">
+      <button class="secondary" id="loadCsvBtn" type="button">Nạp CSV</button>
+    </div>
+    <p class="status" id="csvStatus" role="status" aria-live="polite">Chưa có bộ câu hỏi nào được nạp. Hãy chọn CSV Bộ 1 hoặc Bộ 2.</p>
+    <h2>2. Nhập biệt danh</h2>
+    <div class="name-row">
+      <input id="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="Nhập biệt danh của bạn">
+      <button class="primary" id="startBtn" type="button">Vào làm bài</button>
+    </div>
+    <p class="note">Điểm tích lũy được lưu riêng theo biệt danh trên trình duyệt này. Dữ liệu câu hỏi không được lưu lại, vì vậy mỗi lượt bắt đầu đều phải gắn với CSV đã chọn.</p>
+  </section>
+
+  <section class="card points-panel" id="pointsPanel">
+    <div>
+      <h2>⭐ Điểm tích lũy</h2>
+      <div class="points-help">Đúng: +1 điểm · Sai: −1 điểm</div>
+    </div>
+    <div class="points-total" id="pointsTotal">0 điểm</div>
+  </section>
+
+  <section class="card" id="quiz" style="display:none" aria-live="polite">
+    <div class="meta"><span id="progressText">Chưa có bộ câu hỏi</span><span id="counterInQuiz">Câu 1</span></div>
+    <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" role="status" aria-live="assertive"></div>
+    <div class="actions">
+      <button class="secondary" id="restart" type="button">Làm lại bộ này</button>
+      <button class="primary" id="changeBank" type="button">Đổi bộ câu hỏi</button>
+    </div>
+    <p class="note">Mỗi câu xuất hiện một lần trong một lượt trước khi bắt đầu xáo trộn lượt mới. Chọn đáp án đúng sẽ hiện màu xanh, đáp án sai hiện màu đỏ; câu tiếp theo tự chuyển sau 3 giây.</p>
+  </section>
+</main>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const POINTS_STORAGE_KEY = '_history_quiz_cumulative_points_v1';
+const EXPECTED_BANKS = {
+  first: [...Array.from({length: 20}, (_, i) => i + 1), ...Array.from({length: 30}, (_, i) => i + 26)],
+  second: [...Array.from({length: 28}, (_, i) => i + 56), ...Array.from({length: 14}, (_, i) => i + 88)]
+};
+
+let questions = [];
+let currentQuestion = null;
+let questionOrder = [];
+let orderPosition = 0;
+let totalAnswered = 0;
+let correct = 0;
+let wrongCount = 0;
+let locked = false;
+let advanceTimeout = null;
+let nickname = '';
+let cumulativePoints = 0;
+let loadedCsvSignature = '';
+let activeBankLabel = '';
+let activeFileName = '';
+
+function normalizeHeader(value) {
+  return String(value ?? '').replace(/^\uFEFF/, '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === '"' && quoted && next === '"') {
+      cell += '"'; i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === ',' && !quoted) {
+      row.push(cell); cell = '';
+    } else if ((ch === '\n' || ch === '\r') && !quoted) {
+      if (ch === '\r' && next === '\n') i++;
+      row.push(cell);
+      if (row.some(value => String(value).trim() !== '')) rows.push(row);
+      row = []; cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (quoted) throw new Error('CSV có dấu ngoặc kép chưa được đóng đúng. Hãy xuất lại file CSV.');
+  row.push(cell);
+  if (row.some(value => String(value).trim() !== '')) rows.push(row);
+  return rows;
+}
+
+function csvFileSignature(file) {
+  return `${file.name}|${file.size}|${file.lastModified}`;
+}
+
+function setStatus(message, kind = '') {
+  const el = $('csvStatus');
+  el.textContent = message;
+  el.className = `status${kind ? ` ${kind}` : ''}`;
+}
+
+function readQuestionNumber(questionText, explicitNumber) {
+  const match = questionText.match(/^\s*(?:Câu|Question)\s*(\d+)\s*[.):-]?\s*/i);
+  if (match) return { number: Number(match[1]), text: questionText.slice(match[0].length).trim() };
+  if (explicitNumber !== undefined && String(explicitNumber).trim() !== '') {
+    const number = Number(String(explicitNumber).trim());
+    if (Number.isInteger(number)) return { number, text: questionText.trim() };
+  }
+  return { number: NaN, text: questionText.trim() };
+}
+
+function identifyExpectedBank(numbers) {
+  const same = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
+  if (same(numbers, EXPECTED_BANKS.first)) return 'Bộ 1 – 50 câu đầu tiên';
+  if (same(numbers, EXPECTED_BANKS.second)) return 'Bộ 2 – 42 câu còn lại';
+  const firstRange = numbers.length && numbers.every(n => n <= 55);
+  const secondRange = numbers.length && numbers.every(n => n >= 56);
+  if (!firstRange && !secondRange) {
+    throw new Error('File có dấu hiệu chứa lẫn câu của cả hai bộ. Hãy chọn riêng một CSV, không gộp hai file.');
+  }
+  if (firstRange) throw new Error('CSV Bộ 1 chưa đúng: cần đủ 50 câu đầu tiên, số câu gốc 1–20 và 26–55.');
+  throw new Error('CSV Bộ 2 chưa đúng: cần đủ 42 câu còn lại, số câu gốc 56–83 và 88–101.');
+}
+
+async function loadCSV() {
+  const file = $('csvFile').files && $('csvFile').files[0];
+  if (!file) {
+    setStatus('Bạn chưa chọn file CSV. Hãy chọn Bộ 1 hoặc Bộ 2 trước.', 'error');
+    return false;
+  }
+  try {
+    const rows = parseCSV(await file.text());
+    if (rows.length < 2) throw new Error('CSV phải có hàng tiêu đề và các dòng câu hỏi.');
+
+    const headers = rows[0].map(normalizeHeader);
+    const find = (names) => headers.findIndex(header => names.includes(header));
+    const qi = find(['cau hoi', 'noi dung cau hoi', 'question']);
+    const ni = find(['so cau', 'so thu tu cau', 'stt', 'question number', 'number']);
+    const ai = find(['a', 'dap an a']);
+    const bi = find(['b', 'dap an b']);
+    const ci = find(['c', 'dap an c']);
+    const di = find(['d', 'dap an d']);
+    const ri = find(['dap an dung', 'dap an', 'answer', 'correct answer']);
+    if ([qi, ai, bi, ci, di, ri].some(index => index < 0)) {
+      throw new Error('Thiếu cột bắt buộc. Tiêu đề phải gồm: Câu hỏi, A, B, C, D, Đáp án đúng.');
+    }
+
+    const imported = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i] || [];
+      const rawQuestion = String(row[qi] ?? '').replace(/^\uFEFF/, '').trim();
+      const parsed = readQuestionNumber(rawQuestion, ni >= 0 ? row[ni] : undefined);
+      const options = {
+        A: String(row[ai] ?? '').trim(),
+        B: String(row[bi] ?? '').trim(),
+        C: String(row[ci] ?? '').trim(),
+        D: String(row[di] ?? '').trim()
+      };
+      const answer = String(row[ri] ?? '').trim().toUpperCase();
+      if (!parsed.text || !Number.isInteger(parsed.number) || parsed.number < 1 || parsed.number > 101 ||
+          Object.values(options).some(value => !value) || !['A', 'B', 'C', 'D'].includes(answer)) {
+        throw new Error(`Dòng ${i + 1} thiếu câu hỏi, số câu, đáp án A–D hoặc đáp án đúng không hợp lệ.`);
+      }
+      imported.push({ n: parsed.number, q: parsed.text, opts: options, a: answer });
+    }
+
+    const numbers = imported.map(item => item.n);
+    if (new Set(numbers).size !== numbers.length) throw new Error('CSV bị trùng số câu. Mỗi câu phải có một số riêng.');
+    const bankLabel = identifyExpectedBank(numbers);
+
+    // Replace the entire active bank. Never append to or restore any prior bank.
+    questions = imported;
+    activeBankLabel = bankLabel;
+    activeFileName = file.name;
+    loadedCsvSignature = csvFileSignature(file);
+    currentQuestion = null;
+    questionOrder = [];
+    orderPosition = 0;
+    const min = Math.min(...numbers);
+    const max = Math.max(...numbers);
+    setStatus(`Đã nạp thành công “${file.name}”: ${questions.length} câu · ${bankLabel} · số câu gốc ${min}–${max}. Bộ câu hỏi cũ đã được thay thế.`, 'ok');
+    return true;
+  } catch (error) {
+    questions = [];
+    loadedCsvSignature = '';
+    activeBankLabel = '';
+    activeFileName = '';
+    setStatus(error && error.message ? error.message : 'Không thể đọc file CSV.', 'error');
+    return false;
+  }
+}
+
+function pointsStore() {
+  try { return JSON.parse(localStorage.getItem(POINTS_STORAGE_KEY) || '{}'); }
+  catch (_) { return {}; }
+}
+
+function updatePointsDisplay() {
+  const value = Number.isInteger(cumulativePoints) ? String(cumulativePoints) : cumulativePoints.toFixed(1);
+  $('cumulativePoints').textContent = `Điểm tích lũy: ${value}`;
+  $('pointsTotal').textContent = `${value} điểm`;
+}
+
+function loadCumulativePoints() {
+  const saved = pointsStore()[nickname.trim().toLocaleLowerCase('vi')];
+  cumulativePoints = saved && Number.isFinite(Number(saved.points)) ? Number(saved.points) : 0;
+  updatePointsDisplay();
+}
+
+function saveCumulativePoints() {
+  const all = pointsStore();
+  all[nickname.trim().toLocaleLowerCase('vi')] = { name: nickname, points: cumulativePoints };
+  try { localStorage.setItem(POINTS_STORAGE_KEY, JSON.stringify(all)); }
+  catch (_) { /* Quiz vẫn tiếp tục nếu trình duyệt chặn lưu điểm. */ }
+}
+
+function stopAdvance() {
+  if (advanceTimeout !== null) {
+    clearTimeout(advanceTimeout);
+    advanceTimeout = null;
+  }
+}
+
+function shuffleQuestionOrder() {
+  questionOrder = questions.map((_, index) => index);
+  for (let i = questionOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questionOrder[i], questionOrder[j]] = [questionOrder[j], questionOrder[i]];
+  }
+  orderPosition = 0;
+}
+
+function pickNextQuestion() {
+  if (!questions.length) throw new Error('Chưa có bộ câu hỏi được nạp.');
+  if (orderPosition >= questionOrder.length) shuffleQuestionOrder();
+  const selectedIndex = questionOrder[orderPosition++];
+  return questions[selectedIndex];
+}
+
+function startRound() {
+  stopAdvance();
+  if (!questions.length) return;
+  totalAnswered = 0;
+  correct = 0;
+  wrongCount = 0;
+  locked = false;
+  shuffleQuestionOrder();
+  currentQuestion = pickNextQuestion();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (!currentQuestion) return;
+  locked = false;
+  $('counter').textContent = `Câu đã làm: ${totalAnswered}`;
+  $('counterInQuiz').textContent = `Câu ${totalAnswered + 1} · Đúng ${correct} · Sai ${wrongCount}`;
+  $('progressText').textContent = `${activeBankLabel} · ${questions.length} câu · ${activeFileName}`;
+  const completedInCycle = orderPosition - 1;
+  $('bar').style.width = `${Math.min(100, Math.round((completedInCycle / questions.length) * 100))}%`;
+  $('question').textContent = `Câu ${currentQuestion.n}. ${currentQuestion.q}`;
+  $('answers').innerHTML = '';
+  $('feedback').textContent = '';
+
+  for (const letter of ['A', 'B', 'C', 'D']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'answer';
+    const label = document.createElement('span');
+    label.className = 'letter';
+    label.textContent = `${letter}.`;
+    const content = document.createElement('span');
+    content.textContent = currentQuestion.opts[letter];
+    button.append(label, content);
+    button.addEventListener('click', () => chooseAnswer(letter));
+    $('answers').appendChild(button);
+  }
+}
+
+function chooseAnswer(letter) {
+  if (locked || !currentQuestion) return;
+  locked = true;
+  const answer = currentQuestion.a;
+  [...$('answers').children].forEach((button, index) => {
+    const option = ['A', 'B', 'C', 'D'][index];
+    button.disabled = true;
+    if (option === answer) button.classList.add('correct');
+    if (option === letter && letter !== answer) button.classList.add('wrong');
+  });
+
+  if (letter === answer) {
+    correct++;
+    $('feedback').textContent = 'Chính xác! ✓';
+    $('feedback').style.color = 'var(--green)';
+    cumulativePoints += 1;
+  } else {
+    wrongCount++;
+    $('feedback').textContent = `Chưa chính xác. Đáp án đúng là ${answer}.`;
+    $('feedback').style.color = 'var(--red)';
+    cumulativePoints -= 1;
+  }
+  saveCumulativePoints();
+  updatePointsDisplay();
+  $('counterInQuiz').textContent = `Đúng ${correct} · Sai ${wrongCount}`;
+  $('feedback').textContent += ' · Câu tiếp theo sau 3 giây…';
+
+  stopAdvance();
+  advanceTimeout = setTimeout(() => {
+    totalAnswered++;
+    currentQuestion = pickNextQuestion();
+    renderQuestion();
+  }, 3000);
+}
+
+$('csvFile').addEventListener('change', () => {
+  // A newly selected file invalidates the old bank immediately.
+  questions = [];
+  currentQuestion = null;
+  questionOrder = [];
+  orderPosition = 0;
+  loadedCsvSignature = '';
+  activeBankLabel = '';
+  activeFileName = '';
+  setStatus('Đã chọn file mới. Bộ câu hỏi trước đã được xóa khỏi phiên này; hãy nạp CSV hoặc bấm Vào làm bài.', '');
+});
+
+$('loadCsvBtn').addEventListener('click', loadCSV);
+$('startBtn').addEventListener('click', async () => {
+  const name = $('nickname').value.trim();
+  if (!name) {
+    setStatus('Bạn hãy nhập biệt danh trước khi bắt đầu.', 'error');
+    $('nickname').focus();
+    return;
+  }
+  const file = $('csvFile').files && $('csvFile').files[0];
+  if (!file) {
+    setStatus('Bạn chưa chọn CSV. Trang không còn bộ câu hỏi mặc định; hãy chọn một trong hai file CSV của Bài 6.', 'error');
+    $('csvFile').focus();
+    return;
+  }
+  if (csvFileSignature(file) !== loadedCsvSignature || !questions.length) {
+    const loaded = await loadCSV();
+    if (!loaded) return;
+  }
+  nickname = name;
+  loadCumulativePoints();
+  $('setup').style.display = 'none';
+  $('quiz').style.display = 'block';
+  startRound();
+});
+
+$('nickname').addEventListener('keydown', event => {
+  if (event.key === 'Enter') $('startBtn').click();
+});
+
+$('restart').addEventListener('click', () => {
+  if (confirm('Làm lại bộ câu hỏi này từ đầu? Điểm tích lũy vẫn được giữ nguyên.')) startRound();
+});
+
+$('changeBank').addEventListener('click', () => {
+  stopAdvance();
+  questions = [];
+  currentQuestion = null;
+  questionOrder = [];
+  orderPosition = 0;
+  loadedCsvSignature = '';
+  activeBankLabel = '';
+  activeFileName = '';
+  $('csvFile').value = '';
+  $('quiz').style.display = 'none';
+  $('setup').style.display = 'block';
+  setStatus('Bộ câu hỏi trong phiên đã được xóa. Hãy chọn CSV mới.', '');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+updatePointsDisplay();
+</script>
+</body>
+</html>
