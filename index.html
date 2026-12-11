@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập kiểm tra cuối kỳ</title>
+<style>
+:root{--bg:#edf3ef;--card:#ffffff;--ink:#20332b;--muted:#5e7066;--blue:#35677a;--green:#28734f;--red:#b9433d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);padding:20px}
+.wrap{max-width:820px;margin:0 auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 16px}
+h1{font-size:clamp(21px,4vw,30px);margin:0}.sub{color:var(--muted);margin-top:6px}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #1b2b4a12}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#e8edff;color:#2948b8;border-radius:99px;padding:8px 13px;font-weight:700;font-size:14px}
+.progress{height:8px;background:#e7eaf1;border-radius:10px;overflow:hidden;margin:16px 0 24px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-weight:650;font-size:14px}
+.timer{font-variant-numeric:tabular-nums;color:var(--blue);font-size:22px;font-weight:800}
+.timer.low{color:var(--red)}.question{font-size:clamp(18px,3vw,22px);line-height:1.5;font-weight:750;margin:22px 0}
+.answers{display:grid;gap:12px}.answer{width:100%;border:2px solid #e4e8f0;background:#fff;border-radius:13px;padding:15px;text-align:left;font:inherit;line-height:1.45;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.answer:hover:not(:disabled){border-color:#9aafff;background:#f8f9ff}.letter{font-weight:850;color:#53627a;min-width:25px}
+.answer.correct{border-color:var(--green);background:#eaf8f0;color:#12683b}.answer.correct .letter{color:var(--green)}
+.answer.wrong{border-color:var(--red);background:#fff0ef;color:#b42318}.answer.wrong .letter{color:var(--red)}
+.answer:disabled{cursor:default}.feedback{margin-top:16px;min-height:26px;font-weight:700}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+button.primary,.secondary{border:0;border-radius:12px;padding:12px 20px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf0f6;color:#344054}
+.note{font-size:13px;color:var(--muted);margin-top:14px}.result{text-align:center;padding:28px 10px}.score{font-size:48px;font-weight:900;color:var(--blue);margin:10px}
+@media(max-width:520px){body{padding:12px}.card{border-radius:14px}.actions button{flex:1}}
+
+.gate{margin-bottom:16px}.gate h2,.leaderboard h2{margin:0 0 12px;font-size:20px}
+.name-row{display:flex;gap:10px;flex-wrap:wrap}.name-row input{flex:1;min-width:180px;border:1.5px solid #d7ddea;border-radius:11px;padding:13px;font:inherit}
+.leaderboard{margin-top:16px}.leaderboard ol{padding-left:26px;margin:10px 0 0}.leaderboard li{padding:7px 4px;border-bottom:1px solid #edf0f5}
+.rank-meta{color:var(--muted);font-size:13px}.my-rank{margin-top:10px;font-weight:750;color:var(--blue)}
+.wrong-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:#10182855;z-index:9999;pointer-events:none}
+.wrong-overlay.show{display:flex}
+.wrong-message{max-width:min(90vw,760px);padding:22px 28px;border-radius:18px;background:#fff;box-shadow:0 18px 60px #0004;color:#d92d20;text-align:center;font-size:clamp(24px,5vw,42px);font-weight:950;line-height:1.25;animation:wrongPop .2s ease-out}
+@keyframes wrongPop{from{transform:scale(.82);opacity:.3}to{transform:scale(1);opacity:1}}
+
+.csv-loader{margin-top:14px;padding:13px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc}
+.csv-loader label{display:block;margin-bottom:8px}
+.csv-loader input[type=file]{flex:1;min-width:180px;border:1px solid #d7ddea;border-radius:10px;padding:9px;background:#fff;font:inherit}
+.csv-loader .note{margin:8px 0 0}
+
+/* Giao diện học tập dịu mắt: nền xanh sương, điểm nhấn xanh teal */
+body{background:var(--bg);color:var(--ink)}
+.card{box-shadow:0 8px 26px rgba(36,66,50,.08);border:1px solid #e0e9e2}
+.sub,.note,.rank-meta,.meta{color:var(--muted)}
+.pill{background:#e1eee6;color:#285b43}
+.progress{background:#e1eae3}
+.bar{background:var(--blue)}
+.timer{color:var(--blue)}
+.timer.low{color:var(--red)}
+.answer{border-color:#dce6df;background:#fbfdfb;color:#263a30;transition:background .15s,border-color .15s,box-shadow .15s}
+.answer:hover:not(:disabled){border-color:#83a99a;background:#f0f6f1;box-shadow:0 2px 8px rgba(39,91,66,.07)}
+.answer:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #9bbeb0;outline-offset:2px}
+.answer.correct{border-color:#6da887;background:#e8f3eb;color:#205d3d}
+.answer.correct .letter{color:#28734f}
+.answer.wrong{border-color:#d88a83;background:#fbefed;color:#923b35}
+.answer.wrong .letter{color:#b9433d}
+.primary{background:#35677a;color:#fff}
+.primary:hover:not(:disabled){background:#2b5869}
+.secondary{background:#e8eee9;color:#344b3e}
+.secondary:hover{background:#dce7df}
+.name-row input,.csv-loader input[type=file]{border-color:#d5e1d8;background:#fff;color:var(--ink)}
+.name-row input:focus,.csv-loader input[type=file]:focus{border-color:#7fa797;outline:3px solid #e1eee6}
+.leaderboard li{border-bottom-color:#e7eee8}
+.my-rank{color:var(--blue)}
+.csv-loader{border-color:#b9cec0;background:#f5f9f5}
+.wrong-message{color:var(--red)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+.points-panel{margin-top:16px}
+.points-total{font-size:clamp(30px,5vw,42px);font-weight:900;letter-spacing:-1px;color:#35677a;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.points-hint{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+
+/* Trạng thái đáp án sau khi chọn: màu phải luôn hiển thị rõ */
+button.answer.correct,
+button.answer.correct:disabled,
+button.answer.correct:hover{
+  background:#d9f2df !important;
+  background-color:#d9f2df !important;
+  border:2px solid #27864b !important;
+  color:#14532d !important;
+  opacity:1 !important;
+  box-shadow:inset 0 0 0 1px rgba(39,134,75,.10);
+}
+button.answer.correct .letter{color:#18733c !important}
+button.answer.wrong,
+button.answer.wrong:disabled,
+button.answer.wrong:hover{
+  background:#fde5e2 !important;
+  background-color:#fde5e2 !important;
+  border:2px solid #c7473d !important;
+  color:#8f251f !important;
+  opacity:1 !important;
+}
+button.answer.wrong .letter{color:#b42318 !important}
+
+</style></head><body><main class="wrap">
+<div class="top"><div><h1>Ôn tập kiểm tra cuối kỳ</h1><div class="sub">Trắc nghiệm tổng hợp · Ngân hàng câu hỏi linh hoạt · Luyện tập liên tục</div></div><div class="stats"><span class="pill" id="cumulativePoints">Điểm tích lũy: 0</span><span class="pill" id="counter">Câu đã làm: 0</span></div></div>
+<section class="card gate" id="gate">
+<h2>Nhập biệt danh để bắt đầu</h2>
+<p class="sub">Điểm tích lũy sẽ được lưu theo biệt danh của bạn.</p>
+<div class="name-row"><input id="nickname" maxlength="24" autocomplete="nickname" placeholder="Nhập biệt danh của bạn"><button class="primary" id="startBtn" type="button">Vào làm bài</button></div>
+<div class="note">Mặc định có 50 câu. Bạn có thể nạp CSV khác; mỗi lần nạp sẽ thay toàn bộ ngân hàng câu hỏi.</div>
+<div class="csv-loader">
+  <label for="csvFile"><strong>Nạp ngân hàng câu hỏi từ file CSV:</strong></label>
+  <div class="name-row"><input id="csvFile" type="file" accept=".csv"><button class="secondary" id="loadCsvBtn" type="button">Nạp CSV</button></div>
+  <p class="note" id="csvStatus" role="status" aria-live="polite">Mặc định có 50 câu. Nạp CSV sẽ thay toàn bộ ngân hàng bằng đúng số câu trong file.</p>
+</div>
+</section>
+<section class="card leaderboard points-panel" id="pointsPanel">
+<h2>⭐ Điểm tích lũy</h2>
+<div class="points-total" id="pointsTotal">0 điểm</div>
+<div class="rank-meta">Mỗi câu trả lời đúng được cộng <strong>+1 điểm</strong>; mỗi câu trả lời sai bị trừ <strong>1 điểm</strong>.</div>
+<div class="points-hint">Điểm được lưu riêng theo biệt danh trên trình duyệt này và tiếp tục cộng/trừ qua các lượt ôn tập.</div>
+</section>
+<div class="card" id="quiz" style="display:none">
+<div class="meta"><span id="progressText">Luyện tập liên tục</span><span class="timer" id="timer" style="display:none"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="secondary" id="restart" type="button">Đặt lại thống kê</button><button class="primary" id="next" type="button" disabled style="display:none">Câu tiếp theo</button></div>
+<div class="note">Không giới hạn thời gian và số câu. Chọn đúng hoặc sai đều tự chuyển câu sau 2 giây. Đóng tab trình duyệt để dừng luyện tập.</div>
+</div></main>
+<div class="wrong-overlay" id="wrongOverlay" aria-live="assertive"><div class="wrong-message" id="wrongMessage"></div></div>
+<script>
+let questions=[{"n":1,"q":"Nội dung nào sau đây không phải là điều kiện bùng nổ của Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Phát xít Nhật đảo chính lật đổ Pháp ở Đông Dương.","B":"Đảng và quần chúng nhân dân sẵn sàng hành động.","C":"Phát xít Nhật đầu hàng Đồng minh không điều kiện.","D":"Lực lượng trung gian ngả hẳn về phía cách mạng."},"a":"A"},{"n":2,"q":"Lực lượng vũ trang cách mạng được Đảng Cộng sản Đông Dương xây dựng để tiến hành Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam là","opts":{"A":"lực lượng vũ trang tập trung.","B":"lực lượng bộ đội địa phương.","C":"lực lượng vũ trang ba thứ quân.","D":"lực lượng thanh niên xung phong."},"a":"A"},{"n":3,"q":"Ngày 30/8/1945, việc tổ chức lễ thoái vị cho vua Bảo Đại chứng tỏ","opts":{"A":"tàn dư của chế độ quân chủ chuyên chế bị xóa bỏ.","B":"tư tưởng nhân văn của Đảng Cộng sản Đông Dương.","C":"giai đoạn mới của chế độ phong kiến được mở ra.","D":"các nhiệm vụ chiến lược của cách mạng hoàn thành."},"a":"B"},{"n":4,"q":"Trong quá trình chuẩn bị cho cuộc khởi nghĩa giành chính quyền (1930 – 1945), Đảng Cộng sản Đông Dương không xây dựng","opts":{"A":"hậu phương kháng chiến.","B":"lực lượng vũ trang.","C":"căn cứ địa cách mạng.","D":"lực lượng chính trị."},"a":"A"},{"n":5,"q":"Sự kiện nào sau đây cho thấy Đảng Cộng sản Đông Dương cơ bản hoàn chỉnh quá trình chuẩn bị cho Tổng khởi nghĩa và công cuộc tiếp quản sau khi cách mạng thành công?","opts":{"A":"Hội nghị toàn quốc của Đảng được triệu tập (14-15/8/1945).","B":"Hội nghị lần thứ 8 Ban Chấp hành Trung ương Đảng (6/1941).","C":"Thống nhất thành lập Uỷ ban Khởi nghĩa toàn quốc (13/8/1945).","D":"Đại hội Quốc dân được triệu tập ở Tân Trào (16-17/8/1945)."},"a":"A"},{"n":6,"q":"Nội dung nào phản ánh đúng nguyên nhân khiến Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam diễn ra nhanh chóng và ít đổ máu trên cả nước?","opts":{"A":"Lực lượng cách mạng được chuẩn bị chu đáo trên phạm vi cả nước.","B":"Kẻ thù chính của cách mạng là quân Nhật Bản đầu hàng Việt Minh.","C":"Các thế lực phản cách mạng bị nhân dân đánh đổ trên phạm vi cả nước.","D":"Lực lượng Đồng minh đưa quân đội vào giúp đỡ cách mạng Việt Nam."},"a":"A"},{"n":7,"q":"Nhận định nào sau đây phản ánh đúng vai trò của Đảng Cộng sản Đông Dương trong Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Kịp thời thay đổi khẩu hiệu đánh Pháp sang đánh đổ phát xít Nhật.","B":"Có sự khôn khéo, linh hoạt để chớp lấy thời cơ và đẩy lùi nguy cơ.","C":"Lãnh đạo nhân dân lấy nông thôn vây đô thị trên địa bàn cả nước.","D":"Phát động quần chúng kháng chiến ngay khi Nhật đảo chính Pháp."},"a":"B"},{"n":8,"q":"Quốc gia nào sau đây ném hai quả bom nguyên tử xuống hai thành phố Hi-rô-si-ma và Na-ga-xa-ki của Nhật Bản vào tháng 8-1945?","opts":{"A":"Pháp.","B":"Mỹ.","C":"Liên Xô.","D":"Anh."},"a":"B"},{"n":9,"q":"Một trong những địa phương giành chính quyền muộn nhất trong Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam là","opts":{"A":"Bắc Giang.","B":"Thái Nguyên.","C":"Hà Tiên.","D":"Hải Dương."},"a":"C"},{"n":10,"q":"Tổ chức nào lãnh đạo nhân dân Việt Nam tiến hành Cách mạng tháng Tám năm 1945?","opts":{"A":"Đông Dương Cộng sản Đảng.","B":"Đảng Cộng sản Việt Nam.","C":"Đảng Cộng sản Đông Dương.","D":"Đảng Lao động Việt Nam."},"a":"C"},{"n":11,"q":"Nội dung nào sau đây không thể hiện tính chất dân chủ của Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Xóa bỏ mọi tàn dư của chế độ phong kiến ở Việt Nam.","B":"Góp phần chống phát xít, bảo vệ quyền sống con người.","C":"Thành lập được chính quyền mới do nhân dân làm chủ.","D":"Lật đổ được chế độ quân chủ chuyên chế ở Việt Nam."},"a":"A"},{"n":12,"q":"Thắng lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam xuất phát từ nguyên nhân chủ quan nào sau đây?","opts":{"A":"Có sự phối hợp của lực lượng vũ trang ba thứ quân.","B":"Sự viện trợ trực tiếp của hệ thống xã hội chủ nghĩa.","C":"Có sự tham chiến trực tiếp của quân đội Đồng minh.","D":"Sự đoàn kết của nhân dân trong mặt trận thống nhất."},"a":"D"},{"n":13,"q":"Nhận định nào sau đây phản ánh đúng vai trò, vị trí của địa bàn nông thôn đối với thắng lợi của Tổng khởi nghĩa Tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Địa bàn xung yếu hình thành, phát triển tiềm lực của cách mạng Việt Nam.","B":"Nơi khởi đầu cho Tổng khởi nghĩa giành chính quyền và có tính quyết định.","C":"Là địa bàn xây dựng, củng cố và phát triển lực lượng vũ trang ba thứ quân.","D":"Là trận địa vững chắc, chỗ dựa để xây dựng phát triển lực lượng cách mạng."},"a":"D"},{"n":14,"q":"Nhận xét nào sau đây là đúng về Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Có sự kết hợp hài hòa giữa tiền tuyến và hậu phương.","B":"Đi từ khởi nghĩa từng phần tiến lên Tổng khởi nghĩa.","C":"Diễn ra khá ôn hòa và thể hiện tính nhân văn sâu sắc.","D":"Có sự phối hợp của lực lượng vũ trang ba thứ quân."},"a":"C"},{"n":15,"q":"Năm 1945, sự kiện quốc tế nào trực tiếp “củng cố niềm tin cho toàn Đảng, toàn dân vào thắng lợi của sự nghiệp giải phóng dân tộc Việt Nam”?","opts":{"A":"Việc các nước Đông Nam Á thành lập tổ chức hợp tác khu vực.","B":"Cuộc cách mạng tư sản Pháp giành được thắng lợi hoàn toàn.","C":"Thắng lợi của Đồng minh và Hồng quân Liên Xô chống phát xít.","D":"Các cường quốc ký kết hiệp ước phân chia thị trường thế giới."},"a":"C"},{"n":16,"q":"Nội dung nào sau đây là cơ sở để khẳng định Tổng khởi nghĩa tháng Tám năm 1945 là một bước phát triển của cách mạng Việt Nam?","opts":{"A":"Động viên quần chúng nhân dân chuẩn bị đường lối và phương pháp đấu tranh.","B":"Rèn luyện lực lượng vũ trang đầu tiên để tích cực chuẩn bị cho Tổng khởi nghĩa.","C":"Mối quan hệ giữa Đảng Cộng sản và quần chúng hình thành và gắn bó khăng khít.","D":"Bộ máy chính quyền thực dân đồng loạt bị đánh đổ ở nhiều địa bàn trên toàn quốc."},"a":"D"},{"n":17,"q":"Trong thế kỉ XX, sự kiện nào sau đây đưa nhân dân Việt Nam lần đầu tiên từ thân phận nô lệ trở thành người làm chủ đất nước?","opts":{"A":"Đảng Cộng sản Việt Nam ra đời (1930).","B":"Thắng lợi của chiến dịch Hồ Chí Minh (1975).","C":"Chiến thắng Điện Biên Phủ (1954).","D":"Thắng lợi của Cách mạng tháng Tám (1945)."},"a":"D"},{"n":18,"q":"Hội nghị toàn quốc của Đảng (14, 15/8/1945) quyết định những vấn đề về chính sách đối nội, đối ngoại sau khi giành được chính quyền phản ánh nội dung nào sau đây?","opts":{"A":"Sự chủ động của Đảng Cộng sản Việt Nam trong việc chuẩn bị làm chủ đất nước.","B":"Quyết tâm chống Pháp, giành độc lập hoàn toàn của Đảng Cộng sản Đông Dương.","C":"Sự phụ thuộc vào chính sách đối ngoại của các cường quốc tại Hội nghị Pốtxđam.","D":"Tầm nhìn chiến lược của Đảng Cộng sản Đông Dương trong xây dựng chế độ mới."},"a":"D"},{"n":19,"q":"Nội dung nào không phản ánh đúng về Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Đây là một cuộc cách mạng mang tính chất giải phóng dân tộc điển hình.","B":"Cách mạng có sự chuẩn bị chu đáo, kết hợp với nghệ thuật chớp thời cơ.","C":"Đây là thắng lợi của một cuộc cách mạng vô sản điển hình trên thế giới.","D":"Cách mạng có sự tham gia của lực lượng chính trị và lực lượng vũ trang."},"a":"C"},{"n":20,"q":"Cách mạng tháng Tám năm 1945 ở Việt Nam có đặc điểm nổi bật nào sau đây?","opts":{"A":"Là cuộc cách mạng giải phóng dân tộc, có tính dân chủ điển hình.","B":"Sử dụng bạo lực cách mạng, trong đó bạo lực vũ trang là chủ yếu.","C":"Thống nhất, đi từ khởi nghĩa từng phần lên chiến tranh cách mạng.","D":"Giải quyết thành công vấn đề cơ bản của cuộc cách mạng xã hội."},"a":"D"},{"n":21,"q":"Tổ chức nào sau đây giữ vai trò tập hợp và đoàn kết toàn dân tộc trong Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Mặt trận Dân tộc phản đế Đông Dương.","B":"Mặt trận Liên hiệp quốc dân Việt Nam.","C":"Mặt trận Dân chủ Đông Dương.","D":"Mặt trận Việt Nam Độc lập đồng minh."},"a":"D"},{"n":22,"q":"Yếu tố khách quan nào sau đây góp phần giúp cho Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam diễn ra nhanh chóng và ít đổ máu?","opts":{"A":"Quân Nhật ở Đông Dương tự nguyện bàn giao toàn bộ vũ khí cho Việt Minh.","B":"Quân Nhật phải án binh bất động, không can thiệp vào tiến trình khởi nghĩa.","C":"Sự lãnh đạo đúng đắn, sáng suốt và sáng tạo của Đảng Cộng sản Đông Dương.","D":"Lực lượng Đồng minh tiến vào Đông Dương, bảo vệ chính quyền cách mạng."},"a":"B"},{"n":23,"q":"Quá trình chuẩn bị cho Cách mạng tháng Tám năm 1945 ở Việt Nam để lại bài học kinh nghiệm nào sau đây cho sự nghiệp xây dựng và bảo vệ Tổ quốc hiện nay?","opts":{"A":"Chỉ ưu tiên xây dựng lực lượng vũ trang ở các địa bàn nông thôn.","B":"Tập trung xây dựng khối đại đoàn kết toàn dân tộc làm nền tảng.","C":"Tăng cường sự lãnh đạo, đúng đắn của Đảng Cộng sản Việt Nam.","D":"Phụ thuộc vào viện trợ và giúp đỡ của các cường quốc bên ngoài."},"a":"B"},{"n":24,"q":"Nội dung nào sau đây phản ánh đúng điểm tương đồng giữa Hội nghị toàn quốc của Đảng (14, 15/8/1945) và Đại hội Quốc dân Tân Trào (16, 17/8/1945)?","opts":{"A":"Góp phần giải quyết thành công vấn đề cơ bản của cuộc cách mạng xã hội.","B":"Tăng cường tiềm lực lực lượng chính trị trong cuộc chiến tranh cách mạng.","C":"Khẳng định sự lãnh đạo sáng suốt, đúng đắn của Đảng Cộng sản Việt Nam.","D":"Thể hiện sự nhất trí đối với chủ trương Tổng khởi nghĩa giành chính quyền."},"a":"D"},{"n":25,"q":"Nội dung nào chứng tỏ Cách mạng tháng Tám năm 1945 ở Việt Nam mang tính triệt để?","opts":{"A":"Chế độ quân chủ lập hiến ở Việt Nam bị sụp đổ.","B":"Sự ra đời của nước Việt Nam Dân chủ Cộng hòa.","C":"Lực lượng Việt Nam Giải phóng quân phát triển.","D":"Có sự kết hợp đấu tranh ở nông thôn và thành thị."},"a":"B"},{"n":26,"q":"Nhận xét nào phản ánh đúng về Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Sử dụng bạo lực vũ trang là chủ yếu.","B":"Hoàn thành triệt để nhiệm vụ dân chủ.","C":"Xóa bỏ tình trạng đất nước bị chia cắt.","D":"Có sự giúp đỡ của quân Đồng minh."},"a":"C"},{"n":27,"q":"Nghị quyết Hội nghị Toàn quốc của Đảng Cộng sản Đông Dương diễn ra từ ngày 14 đến ngày 15/8/1945 chứng tỏ","opts":{"A":"cuộc cách mạng Việt Nam hoàn thành triệt để nhiệm vụ dân tộc, dân chủ.","B":"là nhân tố quan trọng thúc đẩy Cao trào kháng Nhật phát triển mạnh mẽ.","C":"cơ bản hoàn chỉnh quá trình chuẩn bị của Đảng Cộng sản Đông Dương.","D":"cuộc đấu tranh chống lại các thế lực phản cách mạng chuẩn bị kết thúc."},"a":"C"},{"n":28,"q":"Bài học nào sau đây của Cách mạng tháng Tám năm 1945 được nước Việt Nam Dân chủ Cộng hòa vận dụng trong cuộc kháng chiến toàn quốc chống thực dân Pháp (1946 - 1954)?","opts":{"A":"Kết hợp chặt chẽ giữa yếu tố khởi nghĩa và chiến tranh cách mạng.","B":"Xây dựng lực lượng vũ trang cách mạng ba thứ quân làm nòng cốt.","C":"Kiên quyết chớp thời cơ thuận lợi để phát động chiến tranh cách mạng.","D":"Kết hợp đúng đắn, sáng tạo giữa nhiệm vụ dân tộc và nhiệm vụ dân chủ."},"a":"D"},{"n":29,"q":"Nội dung nào sau đây phản ánh đúng điều kiện chủ quan thuận lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Quân đội các nước Phát xít vẫn chưa kịp kéo vào Đông Dương.","B":"Nhật hoàng tuyên bố đầu hàng quân Đồng minh không điều kiện.","C":"Cuộc Chiến tranh thế giới thứ hai hoàn toàn kết thúc ở châu Âu.","D":"Lực lượng cách mạng được xây dựng và rèn luyện qua thực tiễn."},"a":"D"},{"n":30,"q":"Trong Cách mạng tháng Tám năm 1945 ở Việt Nam, thắng lợi ở địa bàn nào sau đây giữ vai trò quyết định?","opts":{"A":"Miền núi.","B":"Trung du.","C":"Nông thôn.","D":"Đô thị."},"a":"D"},{"n":31,"q":"Nội dung nào sau đây phản ánh đúng nghệ thuật chỉ đạo khởi nghĩa vũ trang trong Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Kết hợp giữa đấu tranh chính trị với đấu tranh vũ trang.","B":"Kết hợp khởi nghĩa vũ trang với chiến tranh cách mạng.","C":"Kết hợp giữa khởi nghĩa vũ trang và tiến công quân sự.","D":"Kết hợp chặt chẽ giữa tổng công kích và tổng khởi nghĩa."},"a":"A"},{"n":32,"q":"Trong thế kỉ XX, sự kiện nào sau đây đã mở ra kỉ nguyên độc lập, tự do, nhân dân lao động của Việt Nam lên nắm chính quyền, làm chủ đất nước?","opts":{"A":"Hiệp định Giơ-ne-vơ được ký kết (1954).","B":"Thắng lợi của Cách mạng tháng Tám (1945).","C":"Chiến thắng Điện Biên Phủ (1954).","D":"Phong trào “Đồng khởi” thắng lợi (1959 - 1960)."},"a":"B"},{"n":33,"q":"Một trong những thắng lợi quan trọng, có ý nghĩa then chốt của nhân dân Việt Nam trong Cách mạng tháng Tám năm 1945 là ở","opts":{"A":"Phước Long.","B":"Sài Gòn.","C":"Điện Biên Phủ.","D":"Đà Nẵng."},"a":"B"},{"n":34,"q":"Với thắng lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam, khẩu hiệu nào sau đây đã trở thành hiện thực?","opts":{"A":"“Độc lập dân tộc”.","B":"“Chủ nghĩa xã hội”.","C":"“Người cày có ruộng”.","D":"“Ruộng đất về tay dân cày”."},"a":"A"},{"n":35,"q":"Thời cơ “ngàn năm có một” để nhân dân Việt Nam tiến hành Tổng khởi nghĩa giành chính quyền năm 1945 kết thúc khi","opts":{"A":"thực dân Pháp bắt đầu nổ súng xâm lược trở lại Việt Nam.","B":"quân Đồng minh vào Đông Dương giải giáp phát xít Nhật.","C":"Quân Nhật đảo chính thực dân Pháp trên toàn Đông Dương.","D":"Nhật cùng thực dân Anh chống phá chính quyền cách mạng."},"a":"B"},{"n":36,"q":"Đối với cách mạng Việt Nam, việc phát xít Nhật đầu hàng quân Đồng minh không điều kiện (1945) đã","opts":{"A":"buộc thực dân Pháp từ bỏ âm mưu xâm lược Việt Nam.","B":"thúc đẩy cuộc chiến tranh cách mạng giành thắng lợi.","C":"tạo điều kiện khách quan thuận lợi cho tổng khởi nghĩa.","D":"tạo điều kiện thuận lợi cho cuộc khởi nghĩa từng phần."},"a":"C"},{"n":37,"q":"Bài học kinh nghiệm nào có thể rút ra từ việc kết hợp giữa quá trình chuẩn bị lâu dài với việc nắm bắt thời cơ trong Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Thời cơ khách quan chỉ thực sự phát huy tác dụng khi có chuẩn bị chu đáo và đầy đủ.","B":"Chỉ tiến hành khởi nghĩa vũ trang khi kẻ thù cách mạng chấp nhận rút quân về nước.","C":"Chú trọng tận dụng yếu tố thời đại hơn việc xây dựng khối đại đoàn kết toàn dân tộc.","D":"Cách mạng chỉ có thể thành công khi dựa vào sự giúp đỡ của các nước lớn bên ngoài."},"a":"A"},{"n":38,"q":"Trong Cách mạng tháng Tám năm 1945 ở Việt Nam, sự phối hợp sáng tạo giữa các lực lượng nào tạo nên sức mạnh tổng hợp đánh bại bộ máy cai trị của kẻ thù?","opts":{"A":"Lực lượng chính trị cách mạng và lực lượng vũ trang cách mạng.","B":"Lực lượng địa chủ phong kiến yêu nước và quân đội phát xít Nhật.","C":"Lực lượng chính trị cách mạng và lực lượng quân đội Đồng minh.","D":"Lực lượng quân đội Đồng minh và lực lượng vũ trang cách mạng."},"a":"A"},{"n":39,"q":"Nội dung nào sau đây phản ánh không đúng về tính dân chủ của Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Đem lại các quyền tự do và dân chủ cho nhân dân.","B":"Xóa bỏ chế độ phong kiến tồn tại hàng nghìn năm.","C":"Góp phần vào thắng lợi chung của phe Đồng minh.","D":"Xóa bỏ được chế độ sở hữu ruộng đất của địa chủ."},"a":"D"},{"n":40,"q":"Nội dung nào sau đây phản ánh đúng thái độ của quân Nhật ở Đông Dương và Chính phủ Trần Trọng Kim ngay sau khi Nhật Bản tuyên bố đầu hàng Đồng minh (15/8/1945)?","opts":{"A":"Quân Nhật quyết tâm tử thủ, Chính phủ Trần Trọng Kim đầu hàng cách mạng.","B":"Quân Nhật rệu rã, Chính phủ thân Nhật Trần Trọng Kim hoang mang.","C":"Quân Nhật và Chính phủ Trần Trọng Kim ký hiệp ước liên minh với quân Anh.","D":"Quân Nhật chủ động bàn giao toàn bộ vũ khí cho Mặt trận Việt Minh."},"a":"B"},{"n":41,"q":"Nội dung nào sau đây phản ánh đúng về lực lượng vũ trang trong Cách mạng tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Lực lượng tiêu hao sinh lực địch, làm hậu thuẫn cho lực lượng chính trị.","B":"Lực lượng giữ vai trò nòng cốt, quyết định đến thắng lợi của cách mạng.","C":"Là cơ sở vững chắc để xây dựng, mở rộng lực lượng chính trị cách mạng.","D":"Lực lượng toàn dân tộc được tổ chức, giác ngộ, rèn luyện qua đấu tranh."},"a":"A"},{"n":42,"q":"Lực lượng vũ trang không có vai trò nào sau đây đối với thắng lợi của cuộc Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Xung kích trong cuộc đấu tranh cách mạng.","B":"Nòng cốt, quan trọng của Tổng khởi nghĩa.","C":"Xung kích và bảo vệ lực lượng chính trị.","D":"Chiếm đa số trong cuộc Tổng khởi nghĩa."},"a":"D"},{"n":43,"q":"Nội dung nào sau đây phản ánh đúng về thắng lợi của Tổng khởi nghĩa tháng Tám năm 1945 ở Việt Nam?","opts":{"A":"Làm cho hệ thống thuộc địa của chủ nghĩa xã hội trên toàn thế giới bị suy yếu nghiêm trọng.","B":"Là quốc gia đầu tiên tuyên bố độc lập, thiết lập được nền Dân chủ Cộng hoà ở Đông Nam Á.","C":"Chứng tỏ sự chủ động của cách mạng thuộc địa trong mối quan hệ với cách mạng chính quốc.","D":"Là kết quả của quá trình chuẩn bị lực lượng lâu dài với sự lãnh đạo Đảng Cộng sản Việt Nam."},"a":"C"},{"n":44,"q":"Trong Cách mạng tháng Tám năm 1945 ở Việt Nam, lực lượng chính trị không có vai trò nào sau đây?","opts":{"A":"Là lực lượng chủ yếu làm biểu dương lực lượng với kẻ thù.","B":"Là lực lượng quyết định đến thắng lợi của Tổng khởi nghĩa.","C":"Là một trong những cơ sở tiến hành bạo lực cách mạng.","D":"Là lực lượng xung kích, nòng cốt trong Tổng khởi nghĩa."},"a":"D"},{"n":45,"q":"Nội dung nào sau đây không phản ánh đúng tính dân tộc của Cách mạng tháng Tám ở Việt Nam năm 1945?","opts":{"A":"Hoàn thành nhiệm vụ chủ yếu của cách mạng.","B":"Lực lượng cách mạng bao gồm toàn thể dân tộc.","C":"Thành lập chính quyền mới của toàn dân tộc.","D":"Thực hiện thành công vấn đề ruộng đất dân cày."},"a":"D"},{"n":46,"q":"Cách mạng tháng Tám năm 1945 của nhân dân Việt Nam nổ ra và giành thắng lợi nhanh chóng, ít đổ máu là do","opts":{"A":"sự giúp đỡ vật chất của quân đội Đồng minh.","B":"điều kiện khách quan và chủ quan thuận lợi.","C":"có sự ủng hộ của hệ thống xã hội chủ nghĩa.","D":"có sự lãnh đạo của Đảng Cộng sản Việt Nam."},"a":"B"},{"n":47,"q":"Đối với thế giới, thắng lợi của nhân dân Việt Nam trong Cách mạng tháng Tám năm 1945 có ý nghĩa nào sau đây?","opts":{"A":"Góp phần làm đảo lộn và đưa tới thất bại chiến lược toàn cầu của Mỹ.","B":"Xây dựng được vững chắc thành trì của phong trào giải phóng dân tộc.","C":"Làm tan rã hoàn toàn hệ thống thuộc địa của chủ nghĩa thực dân mới.","D":"Cổ vũ các dân tộc thuộc địa, phụ thuộc đứng lên đấu tranh giải phóng."},"a":"D"},{"n":48,"q":"Cách mạng tháng Tám năm 1945 ở Việt Nam giành thắng lợi đã phản ánh rõ nét đường lối lãnh đạo độc đáo của Đảng Cộng sản Đông Dương, ngoại trừ","opts":{"A":"giành chính quyền ở địa bàn nông thôn trước rồi tiến lên địa bàn thành thị.","B":"sử dụng lực lượng chính trị, coi bạo lực quần chúng nhân dân làm chủ yếu.","C":"đưa cách mạng phát triển từ khởi nghĩa từng phần tiến lên tổng khởi nghĩa.","D":"kết hợp giữa quá trình chuẩn bị lâu dài, chu đáo và nghệ thuật chớp thời cơ."},"a":"A"},{"n":49,"q":"Chiều ngày 16/8/1945, một đơn vị Giải phóng quân do Võ Nguyên Giáp chỉ huy đã giải phóng tỉnh lỵ nào để mở đường tiến về Hà Nội?","opts":{"A":"Tuyên Quang.","B":"Thái Nguyên.","C":"Bắc Kạn.","D":"Lạng Sơn."},"a":"B"},{"n":50,"q":"Cách mạng tháng Tám năm 1945 ở Việt Nam thắng lợi đã khẳng định","opts":{"A":"vai trò hỗ trợ lực lượng chính trị của đông đảo quần chúng nhân dân.","B":"tiềm lực to lớn của quần chúng nhân dân trong chiến tranh cách mạng.","C":"sức mạnh của quần chúng nhân dân trong mặt trận dân tộc thống nhất.","D":"sự lãnh đạo đúng đắn của chính quyền Việt Nam Dân chủ Cộng hòa."},"a":"C"}];
+
+let currentQuestions=[],index=0,correct=0,wrongCount=0,interval=null,advanceTimeout=null,overlayTimeout=null,locked=false,selected=null,nickname='',startedAt=0,finishedSaved=false;
+let appearanceCounts=Array(questions.length).fill(0);
+let totalAnswered=0;
+let cumulativePoints=0;
+const POINTS_STORAGE_KEY='_history_quiz_cumulative_points_v1';
+function pointsStore(){
+ try{return JSON.parse(localStorage.getItem(POINTS_STORAGE_KEY)||'{}')}catch(e){return {}}
+}
+function saveCumulativePoints(){
+ const all=pointsStore();
+ all[nickname.trim().toLocaleLowerCase('vi')]={name:nickname,points:cumulativePoints};
+ try{localStorage.setItem(POINTS_STORAGE_KEY,JSON.stringify(all))}catch(e){}
+}
+function loadCumulativePoints(){
+ const all=pointsStore();
+ const saved=all[nickname.trim().toLocaleLowerCase('vi')];
+ cumulativePoints=saved&&Number.isFinite(Number(saved.points))?Number(saved.points):0;
+ updatePointsDisplay();
+}
+function updatePointsDisplay(){
+ const value=Number.isInteger(cumulativePoints)?String(cumulativePoints):cumulativePoints.toFixed(1);
+ const header=$('cumulativePoints');if(header)header.textContent=`Điểm tích lũy: ${value}`;
+ const panel=$('pointsTotal');if(panel)panel.textContent=`${value} điểm`;
+}
+const QUESTION_BANK_KEY='_history_quiz_questions_v3';
+function loadSavedBank(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(QUESTION_BANK_KEY)||'null');
+  if(Array.isArray(saved)&&saved.length>0)questions=saved;
+ }catch(e){}
+}
+function saveBank(){
+ try{localStorage.setItem(QUESTION_BANK_KEY,JSON.stringify(questions));return true}catch(e){return false}
+}
+loadSavedBank();
+appearanceCounts=Array(questions.length).fill(0);
+function pickNextQuestion(){
+ const least=Math.min(...appearanceCounts);
+ const candidates=[];
+ for(let i=0;i<appearanceCounts.length;i++)if(appearanceCounts[i]===least)candidates.push(i);
+ const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+ appearanceCounts[chosen]++;
+ return questions[chosen];
+}
+currentQuestions=[pickNextQuestion()];
+const $=id=>document.getElementById(id);
+function stop(){
+ if(interval){clearInterval(interval);interval=null}
+ if(advanceTimeout){clearTimeout(advanceTimeout);advanceTimeout=null}
+}
+function render(){
+ stop();locked=false;selected=null;
+ const item=currentQuestions[0];
+ $('counter').textContent=`Câu đã làm: ${totalAnswered+1}`;
+ updatePointsDisplay();
+ $('progressText').textContent=`Ngân hàng: ${questions.length} câu · Mỗi câu được phân phối đều`;
+ $('bar').style.width=`${Math.min(100,Math.round((Math.min(...appearanceCounts)/Math.max(1,totalAnswered+1))*100))}%`;
+ $('question').textContent=`Câu ${item.n}. ${item.q}`;
+ $('answers').innerHTML='';$('feedback').textContent='';$('next').disabled=true;
+ $('timer').style.display='none';
+ for(const letter of ['A','B','C','D']){
+  const b=document.createElement('button');b.type='button';b.className='answer';
+  const l=document.createElement('span');l.className='letter';l.textContent=letter+'.';
+  const t=document.createElement('span');t.textContent=item.opts[letter]||'';
+  b.append(l,t);b.addEventListener('click',()=>choose(letter));$('answers').appendChild(b);
+ }
+}
+function choose(letter){
+ if(locked)return;
+ locked=true;selected=letter;
+ const answer=currentQuestions[0].a;
+ [...$('answers').children].forEach((b,i)=>{
+  const l=['A','B','C','D'][i];
+  b.disabled=true;
+  b.classList.remove('correct','wrong');
+  if(l===answer)b.classList.add('correct');
+  if(l===letter&&letter!==answer)b.classList.add('wrong');
+ });
+ if(letter===answer){
+  correct++;
+  $('feedback').textContent='Chính xác! ✓';
+  $('feedback').style.color='var(--green)';
+ }else{
+  wrongCount++;
+  $('feedback').textContent=`Chưa chính xác. Đáp án đúng là ${answer}.`;
+  $('feedback').style.color='var(--red)';
+ }
+ cumulativePoints += (letter===answer ? 1 : -1);
+ saveCumulativePoints();
+ updatePointsDisplay();
+ $('feedback').textContent += ' · Câu tiếp theo sau 2 giây…';
+ stop();
+ advanceTimeout=setTimeout(autoAdvance,2000);
+}
+function autoAdvance(){
+ totalAnswered++;
+ currentQuestions=[pickNextQuestion()];
+ render();
+}
+function startRound(){
+ stop();
+ appearanceCounts=Array(questions.length).fill(0);
+ totalAnswered=0;correct=0;wrongCount=0;finishedSaved=false;startedAt=Date.now();
+ currentQuestions=[pickNextQuestion()];
+ updatePointsDisplay();
+ render();
+}
+function parseCSV(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i],next=text[i+1];
+  if(ch==='"'&&quoted&&next==='"'){cell+='"';i++}
+  else if(ch==='"'){quoted=!quoted}
+  else if(ch===','&&!quoted){row.push(cell);cell=''}
+  else if((ch==='\n'||ch==='\r')&&!quoted){
+   if(ch==='\r'&&next==='\n')i++;
+   row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
+   row=[];cell='';
+  }else cell+=ch;
+ }
+ row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
+ return rows;
+}
+function normalizeHeader(s){
+ return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();
+}
+async function loadCSV(){
+ const file=$('csvFile').files[0];
+ if(!file){$('csvStatus').textContent='Bạn hãy chọn file CSV trước.';return}
+ try{
+  const rows=parseCSV(await file.text());
+  if(rows.length<2)throw new Error('File CSV cần có tiêu đề và ít nhất 1 dòng câu hỏi.');
+  const headers=rows[0].map(normalizeHeader);
+  const find=names=>headers.findIndex(h=>names.includes(h));
+  const qi=find(['cau hoi','noi dung cau hoi','question']);
+  const ai=find(['a','dap an a']),bi=find(['b','dap an b']),ci=find(['c','dap an c']),di=find(['d','dap an d']);
+  const ri=find(['dap an dung','dap an','answer','correct answer']);
+  if([qi,ai,bi,ci,di,ri].some(i=>i<0))throw new Error('Tiêu đề cột phải là: Câu hỏi, A, B, C, D, Đáp án đúng.');
+  const imported=[];
+  for(let i=1;i<rows.length;i++){
+   const r=rows[i]||[];
+   let q=String(r[qi]??'').trim();
+   const numberMatch=q.match(/^Câu\s*(\d+)\s*[.):-]?\s*/i);
+   const questionNumber=numberMatch?Number(numberMatch[1]):i;
+   if(numberMatch)q=q.slice(numberMatch[0].length).trim();
+   const opts={A:String(r[ai]??'').trim(),B:String(r[bi]??'').trim(),C:String(r[ci]??'').trim(),D:String(r[di]??'').trim()};
+   const a=String(r[ri]??'').trim().toUpperCase();
+   if(!q||Object.values(opts).some(v=>!v)||!['A','B','C','D'].includes(a))throw new Error(`Dòng ${i+1} thiếu nội dung hoặc đáp án không hợp lệ.`);
+   imported.push({n:questionNumber,q,opts,a});
+  }
+  questions=imported;
+  if(!saveBank())throw new Error('Không lưu được dữ liệu trong trình duyệt.');
+  $('csvStatus').textContent=`Đã thay ngân hàng thành công: ${imported.length} câu. Chỉ các câu trong file CSV này được sử dụng.`;
+  $('csvStatus').style.color='var(--green)';
+  startRound();
+ }catch(e){
+  $('csvStatus').textContent=e.message||'Không đọc được file CSV.';
+  $('csvStatus').style.color='var(--red)';
+ }
+}
+$('next').addEventListener('click',()=>{});
+$('restart').addEventListener('click',()=>{if(confirm('Đặt lại số lần xuất hiện và điểm luyện tập?'))startRound()});
+$('loadCsvBtn').addEventListener('click',loadCSV);
+$('startBtn').addEventListener('click',()=>{
+ const name=$('nickname').value.trim();
+ if(!name){alert('Vui lòng nhập biệt danh trước khi bắt đầu.');$('nickname').focus();return;}
+ nickname=name;startedAt=Date.now();wrongCount=0;finishedSaved=false;
+ loadCumulativePoints();
+ $('gate').style.display='none';$('quiz').style.display='block';
+ render();
+
+});
+$('nickname').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click()});
+updatePointsDisplay();
+
+</script>
